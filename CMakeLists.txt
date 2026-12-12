@@ -15,6 +15,7 @@ add_executable(strawberry-vu
     src/vumeter.cpp
     src/audioprocessor.cpp
     src/audiocapture.cpp
+    src/chassis.cpp
     include/audiocapture.h
 )
 

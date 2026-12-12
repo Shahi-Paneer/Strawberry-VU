@@ -32,7 +32,9 @@ void AudioCapture::startCapture()
         "--channels=2",
         "--latency=20ms",
         "-P",
-        "{\"node.dont-fallback\":true,\"node.dont-reconnect\":true}",
+        "{\"node.dont-fallback\":true,"
+        "\"node.dont-reconnect\":false,"
+        "\"node.linger\":true}",
         "-"};
 
     // Start the process

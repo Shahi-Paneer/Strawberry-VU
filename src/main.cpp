@@ -4,6 +4,7 @@
 #include <QSlider>
 #include <iostream>
 #include "vumeter.h"
+#include "chassis.h"
 #include "audioprocessor.h"
 #include "audiocapture.h"
 
@@ -12,15 +13,10 @@ int main(int argc, char *argv[])
 
     QApplication app(argc, argv);
 
-    AudioProcessor processor;
-
     AudioCapture capture;
 
-    std::vector<float> samples = {0, 1, 0, -1};
 
-    std::cout << processor.calculateRMS(samples) << std::endl;
-
-    QWidget window;
+    Chassis window;
 
     window.setWindowTitle("Strawberry VU");
     window.resize(640, 240);
@@ -40,10 +36,10 @@ int main(int argc, char *argv[])
     );
 
     QObject::connect(
-        &capture,                        // Sender
+        &capture,                         // Sender
         &AudioCapture::rightLevelChanged, // Signal
         rightMeter,                       // Receiver
-        &VUMeter::setLevel               // Function
+        &VUMeter::setLevel                // Function
     );
 
     capture.startCapture();
@@ -51,6 +47,8 @@ int main(int argc, char *argv[])
     // Add meters to layout
     layout->addWidget(leftMeter);
     layout->addWidget(rightMeter);
+    layout->setContentsMargins(16, 40, 16, 30);
+    layout->setSpacing(10);
 
     window.show();
 

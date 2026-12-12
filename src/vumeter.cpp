@@ -3,13 +3,13 @@
 #include <QString>
 #include <cmath>
 #include <QTimer>
+#include <QRadialGradient>
 #include <algorithm>
 
 VUMeter::VUMeter(QWidget *parent)
     : QWidget(parent)
 {
-    setMinimumSize(300, 200);
-
+    setMinimumSize(150, 100);
 
     QTimer *timer = new QTimer(this);
 
@@ -20,41 +20,81 @@ VUMeter::VUMeter(QWidget *parent)
 
 void VUMeter::paintEvent(QPaintEvent *event)
 {
-
     QPainter painter(this);
+
+    // Define virtual canvas dimensions
+    const double baseWidth = 300.0;
+    const double baseHeight = 200.0;
+
+    QRect meterRect(0, 0, 300, 200);
+
+    // Calculate uniform scaling factor
+    double scale = std::min(width() / baseWidth,
+                            height() / baseHeight);
+
+    // Centre the virtual canvas
+    painter.translate(
+        (width() - baseWidth * scale) / 2.0,
+        (height() - baseHeight * scale) / 2.0);
+
+    // Scale painter
+    painter.scale(scale, scale);
 
     // Enable smooth rendering
     painter.setRenderHint(QPainter::Antialiasing);
 
-    // Draw meter background
-    painter.fillRect(rect(), QColor("#e5c99b"));
+    // Initialize backlight gradient
+    QRadialGradient gradient(
+        baseWidth / 2.0,
+        baseHeight * 0.3,
+        baseWidth * 0.75);
+
+    gradient.setColorAt(0.0, QColor("#FFEDBD"));
+    gradient.setColorAt(0.55, QColor("#E9C488"));
+    gradient.setColorAt(1.0, QColor("#AE793B"));
+
+    // Define meter layers
+    QRect bezel = meterRect.adjusted(4, 4, -4, -4);
+    QRect face = meterRect.adjusted(8, 8, -8, -8);
+
+    // Draw outer metallic frame
+    painter.fillRect(meterRect, QColor("#8C8A82"));
+
+    // Draw bezel
+    painter.setPen(Qt::NoPen);
+    painter.setBrush(QColor("#24231F"));
+    painter.drawRoundedRect(bezel, 4, 4);
+
+    // Draw illuminated face
+    painter.setBrush(gradient);
+    painter.drawRoundedRect(face, 4, 4);
 
     // Define needle pivot point
-    int centerX = width() / 2;
-    int centerY = height() - 25;
+    int centerX = baseWidth / 2;
+    int centerY = baseHeight - 25;
 
     // Draw meter label
-    painter.setPen(Qt::black);
+    painter.setPen(QColor("#35291B"));
     painter.setFont(QFont("Serif", 22));
-    painter.drawText(rect(), Qt::AlignCenter, "VU");
+    painter.drawText(meterRect, Qt::AlignCenter, "VU");
 
     // Move coordinate origin to needle pivot
     painter.translate(centerX, centerY);
 
-    painter.setPen(Qt::black);
+    painter.setPen(QColor("#35291B"));
 
     painter.save();
 
     painter.rotate(-90);
 
+    // Draw tick marks and numerical labels
     for (int i = 0; i < 11; i++)
     {
-
         QString label;
 
         if (labels[i] >= 0)
         {
-            painter.setPen(Qt::red);
+            painter.setPen(QColor("#A52E20"));
             label = "+" + QString::number(labels[i]);
 
             if (labels[i] == 0)
@@ -64,7 +104,7 @@ void VUMeter::paintEvent(QPaintEvent *event)
         }
         else
         {
-            painter.setPen(Qt::black);
+            painter.setPen(QColor("#35291B"));
 
             label = QString::number(labels[i]);
         }
@@ -79,29 +119,39 @@ void VUMeter::paintEvent(QPaintEvent *event)
         QPoint point(0, -135);
 
         // Offset the top-left corner by half the box dimensions
-        QRectF rect(point.x() - boxWidth / 2.0,
-                    point.y() - boxHeight / 2.0,
-                    boxWidth,
-                    boxHeight);
+        QRectF labelRect(point.x() - boxWidth / 2.0,
+                         point.y() - boxHeight / 2.0,
+                         boxWidth,
+                         boxHeight);
 
-        painter.drawText(rect, Qt::AlignCenter, label);
+        painter.drawText(labelRect, Qt::AlignCenter, label);
     }
 
     painter.restore();
 
-    painter.setPen(QPen(Qt::red, 1));
+    // Draw overload arc
+    painter.setPen(QPen(QColor("#A52E20"), 1));
 
     qreal radius = 125.0;
-    QRectF circleRect(-radius, -radius, radius * 2.0, radius * 2.0);
+
+    QRectF circleRect(-radius, -radius,
+                      radius * 2.0, radius * 2.0);
+
     painter.drawArc(circleRect, 15 * 16, 45 * 16);
 
-    // Draw needle
+    // Rotate painter to needle angle
     painter.rotate(needleAngle);
-    painter.setPen(QPen(Qt::black, 2));
+
+    // Draw needle shadow
+    painter.setPen(QPen(QColor(50, 35, 20, 60), 2));
+    painter.drawLine(2, 0, 2, -120);
+
+    // Draw needle
+    painter.setPen(QPen(QColor("#35291B"), 2));
     painter.drawLine(0, 0, 0, -120);
 
     // Draw pivot
-    painter.setBrush(Qt::black);
+    painter.setBrush(QColor("#35291B"));
     painter.drawEllipse(QPoint(0, 0), 5, 5);
 }
 
@@ -135,7 +185,7 @@ void VUMeter::updateNeedle()
 
     if (std::abs(targetAngle - needleAngle) > 0.01)
     {
-       // needleAngle = needleAngle + 0.05 * (targetAngle - needleAngle);
+        // needleAngle = needleAngle + 0.05 * (targetAngle - needleAngle);
 
         double a = (k * (targetAngle - needleAngle) - b * angularVelocity) / J;
         angularVelocity = angularVelocity + a * dt;
