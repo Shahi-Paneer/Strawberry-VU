@@ -1,17 +1,25 @@
 #include "vumeter.h"
 #include <QPainter>
 #include <QString>
+#include <cmath>
+#include <QTimer>
+#include <algorithm>
 
 VUMeter::VUMeter(QWidget *parent)
     : QWidget(parent)
 {
     setMinimumSize(300, 200);
+
+
+    QTimer *timer = new QTimer(this);
+
+    QObject::connect(timer, &QTimer::timeout,
+                     this, &VUMeter::updateNeedle);
+    timer->start(16);
 }
 
 void VUMeter::paintEvent(QPaintEvent *event)
 {
-
-    const int labels[11] = {-20, -10, -7, -5, -3, -2, -1, 0, 1, 2, 3};
 
     QPainter painter(this);
 
@@ -49,11 +57,10 @@ void VUMeter::paintEvent(QPaintEvent *event)
             painter.setPen(Qt::red);
             label = "+" + QString::number(labels[i]);
 
-            if (labels[i] == 0) {
-            label = QString::number(labels[i]);
-
+            if (labels[i] == 0)
+            {
+                label = QString::number(labels[i]);
             }
-
         }
         else
         {
@@ -86,7 +93,7 @@ void VUMeter::paintEvent(QPaintEvent *event)
 
     qreal radius = 125.0;
     QRectF circleRect(-radius, -radius, radius * 2.0, radius * 2.0);
-    painter.drawArc(circleRect, 15*16, 45 * 16);
+    painter.drawArc(circleRect, 15 * 16, 45 * 16);
 
     // Draw needle
     painter.rotate(needleAngle);
@@ -98,7 +105,46 @@ void VUMeter::paintEvent(QPaintEvent *event)
     painter.drawEllipse(QPoint(0, 0), 5, 5);
 }
 
-void VUMeter::setAngle(double angle){
-    needleAngle = angle;
+void VUMeter::setAngle(double angle)
+{
+    targetAngle = angle;
+    targetAngle = std::clamp(angle, -75.0, 75.0);
+}
+
+void VUMeter::setLevel(double dB)
+{
+
+    dB = std::clamp(dB, -20.0, 3.0);
+
+    double angle;
+
+    for (int i = 0; i < 10; i++)
+    {
+        if (labels[i] <= dB && dB <= labels[i + 1])
+        {
+            double f = (dB - labels[i]) / (labels[i + 1] - labels[i]);
+            angle = 15 * (i + f) - 75;
+            setAngle(angle);
+            break;
+        }
+    }
+}
+
+void VUMeter::updateNeedle()
+{
+
+    if (std::abs(targetAngle - needleAngle) > 0.01)
+    {
+       // needleAngle = needleAngle + 0.05 * (targetAngle - needleAngle);
+
+        double a = (k * (targetAngle - needleAngle) - b * angularVelocity) / J;
+        angularVelocity = angularVelocity + a * dt;
+        needleAngle = needleAngle + angularVelocity * dt;
+    }
+    else
+    {
+        needleAngle = targetAngle;
+    }
+
     update();
 }
