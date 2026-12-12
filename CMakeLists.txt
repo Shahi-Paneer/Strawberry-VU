@@ -5,6 +5,7 @@ project(strawberry-vu VERSION 0.1.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTORCC ON)
 
 # Locate Qt 6
 find_package(Qt6 REQUIRED COMPONENTS Widgets)
@@ -17,6 +18,7 @@ add_executable(strawberry-vu
     src/audiocapture.cpp
     src/chassis.cpp
     include/audiocapture.h
+    assets/resources.qrc
 )
 
 target_include_directories(strawberry-vu PRIVATE include)

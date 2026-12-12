@@ -2,6 +2,7 @@
 #include <QWidget>
 #include <QHBoxLayout>
 #include <QSlider>
+#include <QIcon>
 #include <iostream>
 #include "vumeter.h"
 #include "chassis.h"
@@ -12,6 +13,7 @@ int main(int argc, char *argv[])
 {
 
     QApplication app(argc, argv);
+    app.setWindowIcon(QIcon(":/strawberry-vu.png"));
 
     AudioCapture capture;
 

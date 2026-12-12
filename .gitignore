@@ -1,2 +1,5 @@
 build/
-.cache/
+build-release/
+packaging/AppDir/
+packaging/*.AppImage
+packaging/*.log

@@ -46,6 +46,16 @@ Start playback in Strawberry before launching the application. If `pw-record` is
 
 The AppImage has been tested successfully on the development system. Compatibility with other distributions, especially older glibc versions, is not yet verified.
 
+### Tested environments
+
+The v1.0.0 AppImage has been successfully tested on:
+
+- CachyOS (x86_64)
+- Fedora Linux with COSMIC (x86_64)
+
+PipeWire, pw-record, and Strawberry Music Player
+are required on the host system.
+
 ## Build and run from source
 
 ### Requirements

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Strawberry VU
+Comment=Retro stereo VU meter for Strawberry
+Exec=strawberry-vu
+Icon=strawberry-vu
+Terminal=false
+Categories=AudioVideo;Audio;
+StartupNotify=true

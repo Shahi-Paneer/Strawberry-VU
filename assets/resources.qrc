@@ -1,0 +1,5 @@
+<RCC>
+    <qresource prefix="/">
+        <file>strawberry-vu.png</file>
+    </qresource>
+</RCC>
